@@ -4,6 +4,7 @@ param(
     [string]$PolicyPath = (Join-Path $PSScriptRoot 'requirements.json'),
     [switch]$Console,
     [switch]$Demo,
+    [Parameter(DontShow)][switch]$TestLayout,
     [string]$CsvPath
 )
 $ErrorActionPreference = 'Stop'
@@ -89,5 +90,10 @@ $refresh.Add_Click({
 })
 try {
     Show-Report $rows
-    [void]$form.ShowDialog()
+    if ($TestLayout) {
+        if ($list.Items.Count -ne 8 -or $list.Columns.Count -ne 4) { throw 'Incomplete report view' }
+        if ($Demo -and $summary.Text -notlike '*5 passed*1 failed*1 unknown*') { throw 'Incorrect totals' }
+    } else {
+        [void]$form.ShowDialog()
+    }
 } finally { $form.Dispose() }

@@ -43,3 +43,24 @@ foreach ($r in (Test-Compatibility @{} $p)) {
 $demo = @(& "$PSScriptRoot\Check.ps1" -Demo -Console)
 if ($demo.Count -ne 8 -or $demo[3].Status -ne 'Fail') { throw 'Demo failed' }
 'Compatibility checks passed.'
+
+if ($env:OS -eq 'Windows_NT') {
+    & "$PSScriptRoot\Check.ps1" -Demo -TestLayout
+    $csv = Join-Path $env:TEMP ("compatibility-" + [guid]::NewGuid() + ".csv")
+    try {
+        $rows = @(& "$PSScriptRoot\Check.ps1" -Demo -Console -CsvPath $csv)
+        $saved = @(Import-Csv -LiteralPath $csv)
+        if ($saved.Count -ne 8 -or $saved[3].Status -ne 'Fail') { throw 'CSV round trip failed' }
+    } finally {
+        if (Test-Path -LiteralPath $csv) { Remove-Item -LiteralPath $csv }
+    }
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        $live = @(& "$PSScriptRoot\Check.ps1" -Console)
+        if ($live.Count -ne 8) { throw 'Unexpected device report size' }
+        foreach ($name in 'Windows','SystemVolumeGiB','Admin token') {
+            $entry = $live | Where-Object Check -eq $name
+            if (!$entry -or $entry.Status -eq 'Unknown') { throw "Missing runner evidence for $name" }
+        }
+    }
+    'Windows smoke checks passed.'
+}
