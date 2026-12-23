@@ -46,8 +46,23 @@ function Get-DeviceFacts {
             (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
         }
         Bands = {
-            $lines = & "$env:SystemRoot\System32\netsh.exe" wlan show drivers
-            if ($LASTEXITCODE -eq 0) { Get-AdapterBands $lines }
+            # A host without wireless support can return a nonzero exit code.
+            # Keep that result local to this probe so callers retain their exit status.
+            $process = [Diagnostics.Process]::new()
+            try {
+                $process.StartInfo.FileName = "$env:SystemRoot\System32\netsh.exe"
+                $process.StartInfo.Arguments = 'wlan show drivers'
+                $process.StartInfo.UseShellExecute = $false
+                $process.StartInfo.CreateNoWindow = $true
+                $process.StartInfo.RedirectStandardOutput = $true
+                [void]$process.Start()
+                $output = $process.StandardOutput.ReadToEndAsync()
+                if (!$process.WaitForExit(10000)) {
+                    $process.Kill()
+                    throw 'Wireless driver query timed out'
+                }
+                if ($process.ExitCode -eq 0) { Get-AdapterBands ($output.Result -split '\r?\n') }
+            } finally { $process.Dispose() }
         }
         Word = {
             $key = 'Registry::HKEY_CLASSES_ROOT\Word.Application\CurVer'
