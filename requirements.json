@@ -1,0 +1,16 @@
+{
+  "MinimumBuild": 10240,
+  "Editions": [
+    "Professional",
+    "Education",
+    "Enterprise"
+  ],
+  "MemoryGiB": 8,
+  "SystemVolumeGiB": 200,
+  "Width": 1920,
+  "Height": 1080,
+  "ApprovedCpuPatterns": [
+    "\\bi[579]-(?:[6-9]\\d{3}|1[0-4]\\d{3})[A-Z0-9]*\\b"
+  ],
+  "WordMajor": 16
+}
