@@ -16,7 +16,12 @@ function Test-Compatibility {
     if ($os -and $os.Build -and $os.Edition -and $null -ne $os.Is64 -and $os.Type) {
         $ok = $os.Type -eq 1 -and $os.Is64 -and $os.Build -ge $Policy.MinimumBuild -and
             $Policy.Editions -contains $os.Edition
-        Result Windows "$($os.Edition), build $($os.Build), 64-bit=$($os.Is64)" $target $ok
+        $edition = if ($os.Edition -eq 'Core') { 'Home (Core)' } else { $os.Edition }
+        $bits = if ($os.Is64) { '64-bit' } else { '32-bit' }
+        if ($Policy.Editions -notcontains $os.Edition) {
+            $target = 'Edition excluded. Allowed editions: ' + ($Policy.Editions -join ', ')
+        }
+        Result Windows "$edition, build $($os.Build), $bits" $target $ok
     } else { Result Windows $null $target $null }
 
     foreach ($key in 'MemoryGiB','SystemVolumeGiB') {
@@ -54,8 +59,11 @@ function Test-Compatibility {
     }
     Result 'Word registration' $Facts.Word "Word major version $($Policy.WordMajor)+" $word
 
-    $token = if ($null -ne $Facts.Elevated) { "Elevated=$($Facts.Elevated)" }
-    Result 'Admin token' $token 'Elevated session (informational)' $Facts.Elevated
+    $token = if ($Facts.Elevated) { 'Elevated' }
+        elseif ($null -ne $Facts.Elevated) { 'Standard session' }
+    $info = Result 'Admin token' $token 'No elevation required' $null
+    if ($null -ne $token) { $info.Status = 'Info' }
+    $info
 }
 
 function Read-Policy($Path) {

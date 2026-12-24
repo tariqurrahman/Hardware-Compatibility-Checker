@@ -24,6 +24,14 @@ The fictional PC has a 1920 x 900 display. Its width meets the minimum but its h
 
 Run in a normal user session. The checker does not request elevation or change device settings. CSV export refuses to overwrite an existing file. The report includes OS and hardware details. Review it before sharing.
 
+## Checking Windows Home
+
+Windows reports Home as `Core`. The default policy excludes Home. To allow it while keeping all other checks, run this from the extracted folder.
+
+```powershell
+.\Check.ps1 -PolicyPath .\home.json
+```
+
 ## Define a policy
 
 Copy [requirements.json](requirements.json), edit the copy and run `.\Check.ps1 -PolicyPath .\my-policy.json`. The defaults illustrate the original project goals. They do not represent current university requirements or a Windows 11 upgrade assessment.
@@ -37,7 +45,7 @@ Copy [requirements.json](requirements.json), edit the copy and run `.\Check.ps1 
 | Processor | Configurable model patterns. The example recognizes selected Intel Core i5/i7/i9 model numbers and rejects matched older models. Review unlisted models, including AMD and Core Ultra, manually. This is not a benchmark. |
 | Wi-Fi | Looks for explicit 2.4 and 5 GHz bands on one adapter in English driver output. Missing, localized or ambiguous output can produce Unknown. |
 | Word | Word registration major version only. It cannot confirm Office licensing or distinguish subscription editions. |
-| Admin token | Checks the current process token. An administrator running without elevation can see Fail here. |
+| Admin token | Checks the current process token. Both standard and elevated sessions show Info. Neither affects the totals. |
 
 **Unknown** means the check needs review. Use `-Verbose` to troubleshoot collection exceptions.
 

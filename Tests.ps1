@@ -25,10 +25,17 @@ Assert-Status @{Cpu='AMD Ryzen 7'} Processor Unknown
 Assert-Status @{Word='Word.Application.16'} 'Word registration' Pass
 Assert-Status @{Word='Word.Application.15'} 'Word registration' Fail
 Assert-Status @{Word='missing'} 'Word registration' Unknown
-Assert-Status @{Elevated=$false} 'Admin token' Fail
-Assert-Status @{Elevated=$true} 'Admin token' Pass
+Assert-Status @{Elevated=$false} 'Admin token' Info
+Assert-Status @{Elevated=$true} 'Admin token' Info
 $os = @{Edition='Professional';Type=1;Build=22631;Is64=$true}
 Assert-Status @{Windows=$os} Windows Pass
+$home = Read-Policy "$PSScriptRoot\home.json"
+$pc = @{Windows=@{Edition='Core';Type=1;Build=26300;Is64=$true}}
+Assert-Status $pc Windows Fail
+$win = Test-Compatibility $pc $home | Where-Object Check -eq Windows
+if ($win.Status -ne 'Pass' -or $win.Observed -notlike 'Home (Core)*') { throw 'Home policy mismatch' }
+$pc.Windows.Is64 = $false
+if ((Test-Compatibility $pc $home | Where-Object Check -eq Windows).Status -ne 'Fail') { throw '32-bit accepted' }
 $os.Type = 3
 Assert-Status @{Windows=$os} Windows Fail
 $single = @('Interface name : Wi-Fi','Number of supported bands : 1',' 2.4 GHz [example]')
