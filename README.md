@@ -1,65 +1,25 @@
-# Windows hardware compatibility checker
+# Windows Hardware Compatibility Checker
 
-A read-only PowerShell utility for comparing a Windows PC with a configurable support policy. The desktop view shows the observed value, requirement and result for each check. The console returns the same rows as PowerShell objects.
+Back in 2021, I helped build this for the tech support team at Winona State University. The question we wanted to answer was pretty simple. Could a student or employee use their own laptop on campus? We put the checks in one window so the team could see what needed attention.
 
-**Version 2.0.0** · [Tariqur N.](https://github.com/tariqurrahman) · Windows PowerShell 5.1 or PowerShell 7 on Windows. No external modules required.
+[See the original code and screenshot from February 23, 2021](https://github.com/tariqurrahman/Hardware-Compatibility-Checker/tree/original-2021)
 
-## Try the sample first
+Five years later, I revisited the project. One change in [v2.0.0](https://github.com/tariqurrahman/Hardware-Compatibility-Checker/releases/tag/v2.0.0) is that you can now change the requirements without touching the PowerShell code.
 
-Download [the current version](https://github.com/tariqurrahman/Hardware-Compatibility-Checker/archive/refs/heads/main.zip), extract it and open PowerShell in the extracted folder. Review the scripts and use your normal script execution policy.
+## Try it out
 
-```powershell
-.\Check.ps1 -Demo
-```
+[Download the ZIP](https://github.com/tariqurrahman/Hardware-Compatibility-Checker/archive/refs/heads/main.zip), extract it and open PowerShell in that folder. Windows PowerShell 5.1 or PowerShell 7 works. No extra modules or admin rights needed.
 
-The fictional PC has a 1920 x 900 display. Its width meets the minimum but its height fails. Wi-Fi is unknown because there is no band data. The admin token is informational and excluded from readiness totals.
-
-## Check a Windows PC
-
-```powershell
-.\Check.ps1
-.\Check.ps1 -Console | Format-Table -Wrap
-.\Check.ps1 -Console -CsvPath .\results.csv
-```
-
-Run in a normal user session. The checker does not request elevation or change device settings. CSV export refuses to overwrite an existing file. The report includes OS and hardware details. Review it before sharing.
-
-## Checking Windows Home
-
-Windows reports Home as `Core`. The default policy excludes Home. To allow it while keeping all other checks, run this from the extracted folder.
-
-```powershell
-.\Check.ps1 -PolicyPath .\home.json
-```
-
-## Define a policy
-
-Copy [requirements.json](requirements.json), edit the copy and run `.\Check.ps1 -PolicyPath .\my-policy.json`. The defaults illustrate the original project goals. They do not represent current university requirements or a Windows 11 upgrade assessment.
-
-| Check | Evidence and limitations |
+| What you want to do | Run |
 | --- | --- |
-| Windows | 64-bit client, minimum build and allowed edition IDs. The example admits Windows 10 and 11 Pro, Education and Enterprise. |
-| Memory | Sum of installed module capacities, compared before rounding. |
-| Storage | Capacity of the Windows volume, excluding other partitions. Both storage and memory use GiB. |
-| Display | Current primary display dimensions reported by Windows Forms. Scaling or a remote session may affect the reading. |
-| Processor | Configurable model patterns. The example recognizes selected Intel Core i5/i7/i9 model numbers and rejects matched older models. Review unlisted models, including AMD and Core Ultra, manually. This is not a benchmark. |
-| Wi-Fi | Looks for explicit 2.4 and 5 GHz bands on one adapter in English driver output. Missing, localized or ambiguous output can produce Unknown. |
-| Word | Word registration major version only. It cannot confirm Office licensing or distinguish subscription editions. |
-| Admin token | Checks the current process token. Both standard and elevated sessions show Info. Neither affects the totals. |
+| Try a sample PC | `.\Check.ps1 -Demo` |
+| Check your PC | `.\Check.ps1` |
+| Include Windows Home | `.\Check.ps1 -PolicyPath .\home.json` |
+| See results in PowerShell | `.\Check.ps1 -Console` |
+| Save a report | `.\Check.ps1 -Console -CsvPath .\results.csv` |
 
-**Unknown** means the check needs review. Use `-Verbose` to troubleshoot collection exceptions.
+One thing I ran into on my own PC was Windows Home showing up as `Core`. The default settings only allow Pro, Education and Enterprise, so I added [home.json](home.json). You can also copy [requirements.json](requirements.json) and pass your own file with `-PolicyPath`. These are example settings, not current university requirements.
 
-## Development
+The checker reads your Windows edition, RAM, system drive capacity, display resolution, CPU, Wi-Fi bands and Word registration. It leaves your settings alone. **Unknown** means something needs a closer look, especially with unlisted CPUs or missing Wi-Fi details. The admin row is informational.
 
-[Inventory.ps1](Inventory.ps1) collects device facts. [Checks.ps1](Checks.ps1) evaluates policy independently of the PC. [Check.ps1](Check.ps1) provides the UI and export. Run `.\Tests.ps1` for synthetic regression cases. On physical hardware, compare the readings with Windows Settings, try Check again after a display change and verify CSV output.
-
-## Project history
-
-I co-developed the original checker in February 2021 for Winona State University Technical Support to assess student and employee computers. The original PowerShell form is preserved in the 2021 commit history. The screenshot below shows that earlier interface. The modern version runs independently of the original form designer.
-
-<details>
-<summary>2021 interface</summary>
-
-![Original Windows compatibility checker](hardware%20compatibility%20checker.PNG)
-
-</details>
+To run the tests, use `.\Tests.ps1`.
