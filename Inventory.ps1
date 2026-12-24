@@ -1,5 +1,4 @@
 function Get-AdapterBands([string[]]$Lines) {
-    # Require a complete band listing for one adapter. Radio standards alone are ambiguous.
     $expected = 0
     $seen = @()
     $single = $null
@@ -46,8 +45,6 @@ function Get-DeviceFacts {
             (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
         }
         Bands = {
-            # A host without wireless support can return a nonzero exit code.
-            # Keep that result local to this probe so callers retain their exit status.
             $process = [Diagnostics.Process]::new()
             try {
                 $process.StartInfo.FileName = "$env:SystemRoot\System32\netsh.exe"

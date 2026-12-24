@@ -1,7 +1,7 @@
 name: Windows compatibility tests
 on:
   push:
-    branches: [modernization-v2]
+    branches: [main, modernization-v2]
   pull_request:
     branches: [main]
 permissions:

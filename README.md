@@ -2,11 +2,11 @@
 
 A read-only PowerShell utility for comparing a Windows PC with a configurable support policy. The desktop view shows the observed value, requirement and result for each check. The console returns the same rows as PowerShell objects.
 
-**Modernization branch · Preview** · Windows PowerShell 5.1 or PowerShell 7 on Windows. No external modules required.
+**Version 2.0.0** · [Tariqur N.](https://github.com/tariqurrahman) · Windows PowerShell 5.1 or PowerShell 7 on Windows. No external modules required.
 
 ## Try the sample first
 
-Download [this branch](https://github.com/tariqurrahman/Hardware-Compatibility-Checker/archive/refs/heads/modernization-v2.zip), extract it and open PowerShell in the extracted folder. Review the scripts and use your normal script execution policy.
+Download [the current version](https://github.com/tariqurrahman/Hardware-Compatibility-Checker/archive/refs/heads/main.zip), extract it and open PowerShell in the extracted folder. Review the scripts and use your normal script execution policy.
 
 ```powershell
 .\Check.ps1 -Demo
@@ -55,7 +55,7 @@ Copy [requirements.json](requirements.json), edit the copy and run `.\Check.ps1 
 
 ## Project history
 
-I co-developed the original checker in February 2021 for Winona State University Technical Support to assess student and employee computers. The [original PowerShell form fragment](hardwareCompatibility.psf) and screenshot are retained as historical references. The modern version runs independently of the original form designer.
+I co-developed the original checker in February 2021 for Winona State University Technical Support to assess student and employee computers. The original PowerShell form is preserved in the 2021 commit history. The screenshot below shows that earlier interface. The modern version runs independently of the original form designer.
 
 <details>
 <summary>2021 interface</summary>
